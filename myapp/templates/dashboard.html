@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | MyBank{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- Welcome Section -->
+  <div class="text-center mb-5">
+    <h2 class="fw-bold text-primary">🏦 Welcome, {{ request.user.username }}!</h2>
+    <p class="text-muted">Here’s an overview of your account</p>
+  </div>
+
+  <!-- Balance + Quick Actions -->
+  <div class="row g-4 mb-5">
+    <!-- Balance Card -->
+    <div class="col-md-6">
+      <div class="card shadow-lg border-0" style="border-radius: 15px;">
+        <div class="card-body text-center p-4">
+          <h5 class="text-muted">Current Balance</h5>
+          <h1 class="fw-bold text-success">₹ {{ account.balance }}</h1>
+          <p class="text-muted">Available Funds</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="col-md-6">
+      <div class="card shadow-lg border-0" style="border-radius: 15px;">
+        <div class="card-body text-center p-4">
+          <h5 class="text-muted mb-3">Quick Actions</h5>
+          <div class="d-flex justify-content-center flex-wrap gap-3">
+            <a href="{% url 'deposit' %}" class="btn btn-success px-4 py-2 shadow-sm">💰 Deposit</a>
+            <a href="{% url 'withdraw' %}" class="btn btn-warning px-4 py-2 shadow-sm">🏧 Withdraw</a>
+            <a href="{% url 'transfer' %}" class="btn btn-info px-4 py-2 shadow-sm text-white">🔄 Transfer</a>
+            <a href="{% url 'transactions' %}" class="btn btn-secondary px-4 py-2 shadow-sm">📜 History</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

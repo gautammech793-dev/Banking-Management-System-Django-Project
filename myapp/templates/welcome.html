@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<div class="text-center mt-5">
+    <h1 class="display-4 fw-bold text-primary">Welcome To SVS Bank</h1>
+    <p class="lead text-muted mb-4">
+        Secure • Fast • Reliable Banking at your fingertips
+    </p>
+
+    <div class="d-flex justify-content-center gap-3 mt-4">
+        <a href="{% url 'login' %}" class="btn btn-lg btn-primary px-4">
+            🔑 Login
+        </a>
+        <a href="{% url 'register' %}" class="btn btn-lg btn-success px-4">
+            📝 Register
+        </a>
+    </div>
+
+    <!-- Optional Image / Banner -->
+    <div class="mt-5">
+        <img src="{% static 'banking/image/bank1.jpg' %}" 
+             alt="Bank Banner" 
+             style="max-height: 250px;">
+    </div>
+
+    <footer class="mt-5 text-muted">
+        <p>© 2025 SmartBank Portal</p>
+    </footer>
+</div>
+{% endblock %}
