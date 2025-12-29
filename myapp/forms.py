@@ -21,5 +21,5 @@ class WithdrawForm(forms.ModelForm):
         fields = ['amount']
 
 class TransferForm(forms.Form):
-    recipient = forms.CharField(max_length=150)
+    recipient_account = forms.CharField(max_length=5, label="Recipient Account Number")
     amount = forms.DecimalField(max_digits=12, decimal_places=2)

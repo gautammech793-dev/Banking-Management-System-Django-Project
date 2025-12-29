@@ -16,25 +16,44 @@
       <p class="text-muted">Securely send funds to another account</p>
     </div>
 
+    {% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  {% endfor %}
+{% endif %}
+
     <!-- Form -->
     <form method="POST" class="mt-3">
       {% csrf_token %}
 
-      <!-- Recipient -->
-      <div class="mb-3">
-        {{ form.recipient.label_tag }}
-        {{ form.recipient }}
-      </div>
+      <!-- Recipient Account -->
+<div class="mb-3">
+  {{ form.recipient_account.label_tag }}
+  {{ form.recipient_account }}
+  {% if form.recipient_account.errors %}
+    <div class="text-danger small">{{ form.recipient_account.errors.0 }}</div>
+  {% endif %}
+</div>
 
-      <!-- Amount -->
-      <div class="mb-3">
-        {{ form.amount.label_tag }}
-        {{ form.amount }}
+<!-- Amount -->
+<div class="mb-3">
+  {{ form.amount.label_tag }}
+  {{ form.amount }}
+  {% if form.amount.errors %}
+      <div class="text-danger small">
+          {{ form.amount.errors.0 }}
       </div>
+  {% endif %}
+</div>
 
-      <button type="submit" class="btn btn-success w-100 py-2 shadow-sm">
-        🚀 Transfer
-      </button>
+
+      <button type="submit" class="btn btn-success w-100 py-2 shadow-sm"
+        onclick="return confirm('Are you sure you want to transfer ₹'+document.getElementById('id_amount').value+' to '+document.getElementById('id_recipient').value+'?');">
+  🚀 Transfer
+</button>
     </form>
   </div>
 </div>

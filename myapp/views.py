@@ -5,7 +5,8 @@ from django.contrib import messages
 from django.contrib.auth.models import User
 from .models import Account, Transaction
 from .forms import RegisterForm, DepositForm, WithdrawForm, TransferForm
-
+from django.db.models import Sum
+from django.db import transaction as db_transaction
 
 # ------------------ PUBLIC VIEWS ------------------
 def welcome(request):
@@ -44,14 +45,32 @@ def user_logout(request):
 
 
 # ------------------ BANKING FEATURES ------------------
+
 @login_required
 def dashboard(request):
-    account = Account.objects.get(user=request.user)
-    transactions = Transaction.objects.filter(account=account).order_by('-timestamp')[:5]  # last 5 transactions
+    account, created = Account.objects.get_or_create(
+        user=request.user,
+        defaults={"balance": 0}
+    )
+
+    transactions = (
+        account.transactions
+        .all()
+        .order_by('-timestamp')[:5]
+    )
+
+    chart_data = (
+        account.transactions
+        .values('transaction_type')
+        .annotate(total=Sum('amount'))
+    )
+
     return render(request, 'dashboard.html', {
         'account': account,
-        'transactions': transactions
+        'transactions': transactions,
+        'chart_data': chart_data
     })
+
 
 
 @login_required
@@ -104,48 +123,54 @@ def withdraw(request):
 @login_required
 def transfer(request):
     account = Account.objects.get(user=request.user)
+
     if request.method == "POST":
         form = TransferForm(request.POST)
         if form.is_valid():
-            recipient_username = form.cleaned_data['recipient']
+            recipient_number = form.cleaned_data['recipient_account']
             amount = form.cleaned_data['amount']
+
             try:
-                recipient_user = User.objects.get(username=recipient_username)
-                recipient_account = Account.objects.get(user=recipient_user)
+                recipient_account = Account.objects.get(account_number=recipient_number)
 
-                if account.balance >= amount:
-                    # Deduct from sender
-                    account.balance -= amount
-                    account.save()
+                if account == recipient_account:
+                    form.add_error('recipient_account', "Cannot transfer to your own account")
+                elif account.balance >= amount:
+                    with db_transaction.atomic():
+                        # Deduct from sender
+                        account.balance -= amount
+                        account.save()
 
-                    # Credit recipient
-                    recipient_account.balance += amount
-                    recipient_account.save()
+                        # Credit recipient
+                        recipient_account.balance += amount
+                        recipient_account.save()
 
-                    # Save transactions
-                    Transaction.objects.create(
-                        account=account,
-                        transaction_type='transfer',
-                        amount=amount,
-                        note=f"To {recipient_username}"
-                    )
-                    Transaction.objects.create(
-                        account=recipient_account,
-                        transaction_type='transfer',
-                        amount=amount,
-                        note=f"From {account.user.username}"
-                    )
+                        # Create transactions
+                        Transaction.objects.create(
+                            account=account,
+                            transaction_type='transfer',
+                            amount=amount,
+                            note=f"To {recipient_account.account_number}"
+                        )
+                        Transaction.objects.create(
+                            account=recipient_account,
+                            transaction_type='transfer',
+                            amount=amount,
+                            note=f"From {account.account_number}"
+                        )
 
-                    messages.success(request, f"Successfully transferred ₹{amount} to {recipient_username}")
-                    return redirect('dashboard')
+                        messages.success(request, f"₹{amount} transferred to {recipient_account.account_number}")
+                        return redirect('dashboard')
                 else:
                     messages.error(request, "Insufficient balance for transfer")
-            except User.DoesNotExist:
-                form.add_error('recipient', 'Recipient not found')
+
+            except Account.DoesNotExist:
+                form.add_error('recipient_account', 'Recipient account not found')
+
     else:
         form = TransferForm()
-    return render(request, 'transfer.html', {'form': form})
 
+    return render(request, 'transfer.html', {'form': form})
 
 @login_required
 def transactions(request):

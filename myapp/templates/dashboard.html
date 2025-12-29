@@ -19,6 +19,8 @@
         <div class="card-body text-center p-4">
           <h5 class="text-muted">Current Balance</h5>
           <h1 class="fw-bold text-success">₹ {{ account.balance }}</h1>
+          <p><strong>Account Number:</strong> {{ account.account_number }}</p>
+          <p><strong>Balance:</strong> ₹{{ account.balance }}</p>
           <p class="text-muted">Available Funds</p>
         </div>
       </div>
@@ -40,4 +42,6 @@
     </div>
   </div>
 </div>
+<h3>Transaction Summary</h3>
+<canvas id="transactionChart" width="400" height="200"></canvas>
 {% endblock %}
